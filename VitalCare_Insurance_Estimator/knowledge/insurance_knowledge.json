@@ -1,0 +1,77 @@
+[
+ {
+  "id": "premium",
+  "title": "What a premium is",
+  "text": "A premium is the amount you pay to keep a health insurance plan active, usually billed monthly. You pay it whether or not you use medical care. VitalCare shows an estimated annual figure and divides it by twelve for an approximate monthly amount."
+ },
+ {
+  "id": "deductible",
+  "title": "Deductible",
+  "text": "A deductible is the amount you pay for covered care yourself each year before the insurer starts to share costs. Plans with a higher deductible usually have lower premiums, and plans with a lower deductible usually have higher premiums."
+ },
+ {
+  "id": "copay-coinsurance",
+  "title": "Copay and coinsurance",
+  "text": "A copay is a fixed fee for a service, such as a doctor visit. Coinsurance is a percentage of the cost you pay after meeting your deductible, for example 20 percent. Both are separate from your premium."
+ },
+ {
+  "id": "oop-max",
+  "title": "Out-of-pocket maximum",
+  "text": "The out-of-pocket maximum is the most you pay for covered care in a plan year. After you reach it, the plan covers 100 percent of covered services. Premiums do not count toward it."
+ },
+ {
+  "id": "age",
+  "title": "How age affects cost",
+  "text": "In the training data, older people tend to have higher charges because medical needs generally increase with age. The model adds a fixed amount for each extra year of age. Real insurers often use age bands and may cap how much more they charge older adults."
+ },
+ {
+  "id": "bmi",
+  "title": "How BMI affects cost",
+  "text": "BMI is body weight relative to height. In the data, higher BMI is associated with higher charges, and the model adds a fixed amount for each BMI point. BMI is a rough screening number and does not describe overall health by itself. If you do not know yours, divide weight in kilograms by height in metres squared."
+ },
+ {
+  "id": "smoking",
+  "title": "Smoking and cost",
+  "text": "Smoking is the strongest cost driver in typical insurance datasets, because tobacco use is linked to many costly conditions. Insurers in many places can charge tobacco users more. Quitting is one of the most effective ways to reduce long-term health costs, and free cessation programmes exist in many countries."
+ },
+ {
+  "id": "children",
+  "title": "Dependents and children",
+  "text": "The number of children covered is a model input. Family plans generally cost more than individual plans because more people are covered, though the per-person cost is often lower. Children on a plan can add expected claims such as vaccinations and paediatric visits."
+ },
+ {
+  "id": "region",
+  "title": "Region and cost",
+  "text": "Healthcare prices differ across regions because of local hospital pricing, competition between insurers, and cost of living. The dataset groups people into northeast, northwest, southeast and southwest regions, and the effect of region in this model is small compared to age or smoking."
+ },
+ {
+  "id": "sex",
+  "title": "Sex as an input",
+  "text": "The dataset records sex as female or male and uses it as one input. Its effect is small. In many jurisdictions insurers are not allowed to price by sex, so this input only reflects the historical dataset and not current rules."
+ },
+ {
+  "id": "model",
+  "title": "How the model works",
+  "text": "VitalCare uses a linear regression model, a machine learning method that predicts a number as a weighted sum of inputs. Each input such as age, BMI, smoker status, children, sex and region has a learned weight. It is simple and explainable, but it cannot capture complex interactions such as smoking combined with high BMI."
+ },
+ {
+  "id": "accuracy",
+  "title": "Accuracy and limits",
+  "text": "The estimate is based on a historical dataset and is not a quote. Real premiums depend on insurer rules, plan type, coverage level, deductible, location, and market conditions. Treat the number as a rough learning aid and always compare real quotes from insurers."
+ },
+ {
+  "id": "reduce-cost",
+  "title": "Ways to lower insurance costs",
+  "text": "Common ways to lower costs include comparing several plans, choosing a higher deductible if you rarely need care, stopping tobacco use, using in-network providers, checking if an employer or government scheme offers cover, and using preventive services such as screenings and vaccinations that many plans cover at no extra charge."
+ },
+ {
+  "id": "privacy",
+  "title": "Privacy in VitalCare",
+  "text": "VitalCare does not require an account. The details you enter are used only to compute the estimate in that request and are not stored by this demo. Avoid entering sensitive personal information such as names, ID numbers or medical records."
+ },
+ {
+  "id": "not-advice",
+  "title": "Not medical or financial advice",
+  "text": "VitalCare is an educational project. It does not diagnose, recommend treatment, sell insurance, or give financial advice. For decisions about coverage, speak with a licensed insurance adviser or your insurer."
+ }
+]

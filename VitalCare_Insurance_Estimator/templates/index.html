@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e8b83">
+<meta name="description" content="Estimate annual health insurance costs with VitalCare and ask its AI assistant how the estimate works.">
+<title>VitalCare — Insurance Cost Estimator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e8b83'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="nav" id="top">
+  <a class="brand" href="#top" aria-label="VitalCare home">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7v18M7 16h18"/></svg></span>
+    <span class="brand-text">vitalcare<b>.</b></span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#estimator">Estimator</a><a href="#assistant">Ask AI</a><a href="#how-it-works">How it works</a>
+  </nav>
+  <a class="btn btn-sm" href="#estimator">Get estimate</a>
+</header>
+
+<main>
+  <section class="hero container">
+    <div class="hero-copy reveal">
+      <span class="eyebrow"><i></i> AI-powered · Educational demo</span>
+      <h1>A healthier future<br><span class="grad">starts with a plan.</span></h1>
+      <p class="lead">Get an illustrative annual insurance estimate in seconds, then ask our assistant to explain every factor in plain language.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#estimator">Estimate my costs <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
+        <a class="btn btn-ghost" href="#assistant">Ask the assistant</a>
+      </div>
+      <ul class="trust"><li><b>6</b> input factors</li><li><b>&lt;1s</b> results</li><li><b>0</b> accounts needed</li></ul>
+    </div>
+    <div class="hero-art reveal" aria-hidden="true">
+      <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div class="heart-card">
+        <svg viewBox="0 0 160 160"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13b3a6"/><stop offset="1" stop-color="#0a6f78"/></linearGradient></defs>
+          <path class="heart" d="M80 130S24 96 24 58c0-18 13-31 31-31 11 0 21 6 25 16 4-10 14-16 25-16 18 0 31 13 31 31 0 38-56 72-56 72Z" fill="url(#hg)"/>
+          <path class="pulse-line" d="M34 82h25l10-24 18 48 12-24h27"/></svg>
+      </div>
+      <div class="chip chip-a"><span>✚</span><div><b>Wellbeing first</b><small>Plan with confidence</small></div></div>
+      <div class="chip chip-b"><span>✓</span><div><b>Explainable</b><small>See what moves the price</small></div></div>
+      <div class="chip chip-c"><span>✦</span><div><b>RAG assistant</b><small>Grounded answers</small></div></div>
+      <svg class="ecg" viewBox="0 0 600 60" preserveAspectRatio="none"><path d="M0 30h170l12-22 18 46 14-24h60l12-14 14 28 10-14h290"/></svg>
+    </div>
+  </section>
+
+  <section class="container estimator" id="estimator">
+    <div class="card form-card reveal">
+      <div class="card-head">
+        <div><span class="eyebrow">Cost estimator</span><h2>Let’s understand your needs</h2><p class="muted">Enter your details to calculate an illustrative annual estimate.</p></div>
+      </div>
+      {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+      <div class="alert" id="form-error" role="alert" hidden></div>
+      <form method="post" action="{{ url_for('predict') }}" id="estimate-form" novalidate>
+        <div class="grid">
+          <div class="field"><label for="age">Your age</label>
+            <div class="input-wrap"><input id="age" name="age" type="number" inputmode="numeric" min="18" max="100" placeholder="e.g. 29" value="{{ submitted.get('age','') if submitted else '' }}" required><span class="suffix">years</span></div><small>Between 18 and 100</small></div>
+          <div class="field"><label for="bmi">Body Mass Index</label>
+            <div class="input-wrap"><input id="bmi" name="bmi" type="number" inputmode="decimal" min="10" max="80" step="0.1" placeholder="e.g. 24.5" value="{{ submitted.get('bmi','') if submitted else '' }}" required><span class="suffix">kg/m²</span></div><small>Weight (kg) ÷ height (m)²</small></div>
+          <div class="field"><label for="children">Dependents</label>
+            <div class="select-wrap"><select id="children" name="children">{% for n in range(0,11) %}<option value="{{ n }}" {% if submitted and submitted.get('children','0')|int == n %}selected{% endif %}>{{ n }} {{ 'children' if n != 1 else 'child' }}</option>{% endfor %}</select></div><small>Children covered by the plan</small></div>
+          <div class="field"><label for="region">Region</label>
+            <div class="select-wrap"><select id="region" name="region">{% for r in [('northeast','Northeast'),('northwest','Northwest'),('southeast','Southeast'),('southwest','Southwest')] %}<option value="{{ r[0] }}" {% if submitted and submitted.get('region') == r[0] %}selected{% endif %}>{{ r[1] }}</option>{% endfor %}</select></div><small>Region used in the dataset</small></div>
+          <fieldset class="field seg"><legend>Sex</legend>
+            <label><input type="radio" name="sex" value="female" {% if not submitted or submitted.get('sex') != 'male' %}checked{% endif %}><span>Female</span></label>
+            <label><input type="radio" name="sex" value="male" {% if submitted and submitted.get('sex') == 'male' %}checked{% endif %}><span>Male</span></label>
+            <small>As represented in the dataset</small></fieldset>
+          <fieldset class="field seg"><legend>Smoking status</legend>
+            <label><input type="radio" name="smoker" value="no" {% if not submitted or submitted.get('smoker') != 'yes' %}checked{% endif %}><span>Non-smoker</span></label>
+            <label><input type="radio" name="smoker" value="yes" {% if submitted and submitted.get('smoker') == 'yes' %}checked{% endif %}><span>Smoker</span></label>
+            <small>One of the model’s inputs</small></fieldset>
+        </div>
+        <div class="form-actions">
+          <p class="note"><span class="tick">✓</span> Nothing is stored. Only share what you’re comfortable with.</p>
+          <button class="btn" type="submit" id="submit-btn"><span class="btn-label">Calculate estimate</span><span class="spinner" aria-hidden="true"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="card result-card reveal" aria-live="polite" id="result-card">
+      <div class="result-top"><span class="ico">✦</span><span class="eyebrow">Your estimate</span></div>
+      <div class="result-empty" id="result-empty" {% if prediction is defined and prediction is not none %}hidden{% endif %}>
+        <div class="doc"><i></i><i></i><i></i><b>✦</b></div>
+        <h3>Your estimate will appear here</h3>
+        <p class="muted">Complete the form and choose <strong>Calculate estimate</strong>.</p>
+      </div>
+      <div class="result-ready" id="result-ready" {% if prediction is not defined or prediction is none %}hidden{% endif %}>
+        <span class="muted small">Estimated annual cost</span>
+        <div class="amount"><span class="cur">$</span><span id="amount" data-value="{{ prediction|round(0) if prediction is defined and prediction is not none else 0 }}">{{ '{:,.0f}'.format(prediction) if prediction is defined and prediction is not none else '0' }}</span><small>/ year</small></div>
+        <div class="monthly">About <strong id="monthly">${{ '{:,.0f}'.format(prediction / 12) if prediction is defined and prediction is not none else '0' }}</strong> per month</div>
+        <div class="divider"></div>
+        <h4>What moves this estimate</h4>
+        <ul class="impacts" id="impacts">
+          {% if impacts %}{% for i in impacts %}<li><span>{{ i.label }}</span><b class="{{ 'up' if i.value > 0 else 'down' }}">{{ '+' if i.value > 0 else '−' }}${{ '{:,.0f}'.format(i.value|abs) }}</b></li>{% endfor %}{% endif %}
+        </ul>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-block" type="button" id="explain-btn">Explain with AI</button>
+          <button class="btn btn-ghost btn-block" type="button" id="print-btn">Save / Print</button>
+        </div>
+      </div>
+      <div class="result-foot"><span class="tick">✓</span> Not an insurer’s quote</div>
+    </aside>
+  </section>
+
+  <section class="container assistant" id="assistant">
+    <div class="card chat reveal">
+      <div class="chat-head">
+        <div><span class="eyebrow">VitalCare Assistant · RAG</span><h2>Ask anything about your estimate</h2>
+        <p class="muted">Answers are retrieved from a curated insurance knowledge base and cite their sources.</p></div>
+        <span class="live"><i></i> Online</span>
+      </div>
+      <div class="chat-log" id="chat-log" role="log" aria-live="polite">
+        <div class="msg bot"><div class="bubble">Hi! I can explain deductibles, how age, BMI or smoking affect the estimate, and how the model works. What would you like to know?</div></div>
+      </div>
+      <div class="suggest" id="suggest">
+        <button type="button">Why does smoking cost more?</button><button type="button">What is a deductible?</button><button type="button">How does the model work?</button><button type="button">How can I lower my cost?</button>
+      </div>
+      <form class="chat-form" id="chat-form" autocomplete="off">
+        <input id="chat-input" maxlength="300" placeholder="Ask a question…" aria-label="Your question" required>
+        <button class="btn" type="submit" aria-label="Send">Send <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></button>
+      </form>
+    </div>
+  </section>
+
+  <section class="container how" id="how-it-works">
+    <div class="reveal"><span class="eyebrow">A simple three-step journey</span><h2>Clarity at every step.</h2></div>
+    <div class="steps">
+      <article class="card step reveal"><span class="num">01</span><div class="ico">☷</div><h3>Share a few details</h3><p class="muted">Fill in the basic information requested by the estimator.</p></article>
+      <article class="card step reveal"><span class="num">02</span><div class="ico">✧</div><h3>Model calculates</h3><p class="muted">A trained regression model turns your inputs into an annual cost.</p></article>
+      <article class="card step reveal"><span class="num">03</span><div class="ico">↗</div><h3>Review &amp; ask</h3><p class="muted">See what drives the number, then ask the assistant to explain it.</p></article>
+    </div>
+  </section>
+</main>
+
+<footer class="container footer">
+  <a class="brand" href="#top"><span class="brand-text">vitalcare<b>.</b></span></a>
+  <span>Built with machine learning · Educational demo</span><span>© 2026 VitalCare</span>
+  <p class="disclaimer">Important: this tool estimates insurance charges from a historical dataset. It is not a medical service, does not diagnose or recommend treatment, and is not an insurance quote. Real premiums depend on insurer rules, coverage, location and market conditions. Do not use it for financial or healthcare decisions.</p>
+</footer>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
